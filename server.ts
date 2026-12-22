@@ -365,12 +365,14 @@ ${contextLines}`;
 
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
+    const hmrDisabled = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
       server: {
-        middlewareMode: true,
+        middlewareMode: { server: httpServer },
         allowedHosts: true,
-        ws: { server: httpServer },
-        watch: process.env.DISABLE_HMR === 'true' ? null : {},
+        hmr: hmrDisabled ? false : { server: httpServer },
+        ws: hmrDisabled ? false : { server: httpServer },
+        watch: hmrDisabled ? null : {},
       },
       appType: 'spa',
     });

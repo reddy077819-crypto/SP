@@ -40,14 +40,30 @@ function shuffleOptions(q: ArenaQuestion): ArenaQuestion {
   };
 }
 
+function safeGetStorage(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSetStorage(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage access or quota errors
+  }
+}
+
 export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    const saved = localStorage.getItem('edubot_theme');
+    const saved = safeGetStorage('edubot_theme');
     return saved === 'dark' ? 'dark' : 'light';
   });
 
   const [vibe, setVibe] = useState<VibePreset>(() => {
-    const saved = localStorage.getItem('edubot_vibe');
+    const saved = safeGetStorage('edubot_vibe');
     return saved === 'matcha' || saved === 'sunset' ? saved : 'ocean';
   });
 
@@ -92,12 +108,12 @@ export default function App() {
     } else {
       root.classList.remove('dark');
     }
-    localStorage.setItem('edubot_theme', theme);
+    safeSetStorage('edubot_theme', theme);
   }, [theme]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-vibe', vibe);
-    localStorage.setItem('edubot_vibe', vibe);
+    safeSetStorage('edubot_vibe', vibe);
   }, [vibe]);
 
   const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));

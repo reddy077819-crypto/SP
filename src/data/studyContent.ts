@@ -1,3 +1,9 @@
+import heroLoginImg from '../assets/images/hero_login_sanctuary_1797956120537.jpg';
+import workspaceBannerImg from '../assets/images/banner_workspace_desk_1797956120708.jpg';
+import aiNeuralImg from '../assets/images/card_ai_neural_1797956119889.jpg';
+import cellBiologyImg from '../assets/images/card_cell_biology_1797956119857.jpg';
+import quantumPhysicsImg from '../assets/images/card_quantum_physics_1797956120690.jpg';
+import focusJournalImg from '../assets/images/card_focus_journal_1797956119945.jpg';
 import type { ArenaQuestion, SampleMaterialItem, SuggestedPrompt } from '../types';
 
 export const COURSE_OPTIONS = [
@@ -15,12 +21,12 @@ export const GOAL_OPTIONS = [
 ];
 
 export const STUDIO_IMAGES = {
-  heroLogin: '/src/assets/images/hero_login_sanctuary_1797956120537.jpg',
-  workspaceBanner: '/src/assets/images/banner_workspace_desk_1797956120708.jpg',
-  aiNeural: '/src/assets/images/card_ai_neural_1797956119889.jpg',
-  cellBiology: '/src/assets/images/card_cell_biology_1797956119857.jpg',
-  quantumPhysics: '/src/assets/images/card_quantum_physics_1797956120690.jpg',
-  focusJournal: '/src/assets/images/card_focus_journal_1797956119945.jpg',
+  heroLogin: heroLoginImg,
+  workspaceBanner: workspaceBannerImg,
+  aiNeural: aiNeuralImg,
+  cellBiology: cellBiologyImg,
+  quantumPhysics: quantumPhysicsImg,
+  focusJournal: focusJournalImg,
 } as const;
 
 export const VISUAL_GUIDES = [

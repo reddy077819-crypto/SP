@@ -7,7 +7,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { SAMPLE_MATERIALS, SUGGESTED_PROMPTS } from '../data/studyContent';
+import { SAMPLE_MATERIALS, STUDIO_IMAGES, SUGGESTED_PROMPTS } from '../data/studyContent';
 import type { SampleMaterialItem, StudyMode, UploadedMaterial } from '../types';
 
 interface StudyComposerProps {
@@ -230,10 +230,10 @@ export function StudyComposer({
           {SAMPLE_MATERIALS.map((sample) => {
             const thumbSrc =
               sample.key === 'ml'
-                ? '/src/assets/images/card_ai_neural_1797956119889.jpg'
+                ? STUDIO_IMAGES.aiNeural
                 : sample.key === 'bio'
-                ? '/src/assets/images/card_cell_biology_1797956119857.jpg'
-                : '/src/assets/images/card_quantum_physics_1797956120690.jpg';
+                ? STUDIO_IMAGES.cellBiology
+                : STUDIO_IMAGES.quantumPhysics;
             const active = material?.name === sample.fileName;
             return (
               <button
