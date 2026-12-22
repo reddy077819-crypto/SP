@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduBot AI — Smart Interactive Learning Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- PDF.js for client-side PDF text extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+  <!-- Ambient Background Glows -->
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+  <div class="bg-orb orb-3" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar glass">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <span>🎓</span>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>EduBot AI</h1>
+            <span class="live-pill"><span class="live-dot"></span> LIVE</span>
+          </div>
+          <p class="brand-sub">Smart AI Learning &amp; Live Question Studio</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="themeToggleBtn" class="btn btn-glass btn-sm" type="button" title="Switch Dark / Light theme">
+          🌙 Dark
+        </button>
+
+        <button id="apiConfigBtn" class="btn btn-glass btn-sm" type="button" title="Configure optional Gemini API key">
+          ⚙️ <span id="engineModeLabel">Smart Local AI</span>
+        </button>
+
+        <div id="studentBadge" class="student-badge hidden">
+          <div class="avatar" id="studentAvatar">S</div>
+          <div class="student-meta">
+            <span id="badgeName" class="student-name">Student</span>
+            <span id="badgeDetails" class="student-id">ID</span>
+          </div>
+          <div class="xp-pill" id="xpBadge" title="Learning XP & Streak">🔥 0 XP</div>
+          <button id="logoutBtn" class="btn btn-ghost btn-xs" type="button">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Live 5-Stage Workflow Tracker -->
+    <nav class="pipeline-bar glass" aria-label="Learning Workflow Progress">
+      <div class="pipeline-step active" data-stage="1">
+        <span class="step-num">1</span>
+        <span class="step-label">Student Login</span>
+      </div>
+      <div class="pipeline-connector"></div>
+      <div class="pipeline-step" data-stage="2">
+        <span class="step-num">2</span>
+        <span class="step-label">Question / PDF / AI Live</span>
+      </div>
+      <div class="pipeline-connector"></div>
+      <div class="pipeline-step" data-stage="3">
+        <span class="step-num">3</span>
+        <span class="step-label">AI Processing</span>
+      </div>
+      <div class="pipeline-connector"></div>
+      <div class="pipeline-step" data-stage="4">
+        <span class="step-num">4</span>
+        <span class="step-label">Answer / Summary / Quiz</span>
+      </div>
+      <div class="pipeline-connector"></div>
+      <div class="pipeline-step" data-stage="5">
+        <span class="step-num">5</span>
+        <span class="step-label">Display Results</span>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- STAGE 1: STUDENT LOGIN -->
+      <section id="loginView" class="card glass login-card">
+        <div class="login-grid">
+          <div class="login-hero">
+            <span class="pill">Step 1 of 5 • Student Portal</span>
+            <h2>Next-Gen <span class="gradient-text">Smart AI Learning</span></h2>
+            <p>
+              Sign in to unlock your personalized AI tutor. Ask any question, practice with
+              <strong>AI Live Questions (even without a PDF)</strong>, or upload lecture PDFs for instant
+              answers, summaries, flashcards, and graded quizzes.
+            </p>
+            <div class="hero-cards">
+              <div class="mini-feature">
+                <span>⚡</span>
+                <div>
+                  <strong>No PDF? No Problem</strong>
+                  <p>AI Live Questions &amp; instant topic tutor work out of the box.</p>
+                </div>
+              </div>
+              <div class="mini-feature">
+                <span>📄</span>
+                <div>
+                  <strong>Smart PDF Engine</strong>
+                  <p>Extracts text client-side with matched citations &amp; concepts.</p>
+                </div>
+              </div>
+              <div class="mini-feature">
+                <span>🎯</span>
+                <div>
+                  <strong>Interactive Quizzes &amp; XP</strong>
+                  <p>Real-time hints, streaks, flip flashcards, and exportable notes.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form id="loginForm" class="login-form glass-inner" novalidate>
+            <div class="form-head">
+              <h3>Student Login</h3>
+              <span class="muted-text">Enter details to start session</span>
+            </div>
+
+            <div class="form-group">
+              <label for="studentName">Full Name</label>
+              <input
+                type="text"
+                id="studentName"
+                placeholder="e.g. Aarav Sharma"
+                required
+                autocomplete="name"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="studentId">Student ID / Roll No.</label>
+              <input
+                type="text"
+                id="studentId"
+                placeholder="e.g. STU-2026-104"
+                required
+              />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="studentGrade">Course / Stream</label>
+                <select id="studentGrade">
+                  <option value="B.Tech Computer Science">B.Tech Computer Science</option>
+                  <option value="High School (Grade 12)">High School (Grade 12)</option>
+                  <option value="B.Sc Data Science">B.Sc Data Science</option>
+                  <option value="Biology & Pre-Med">Biology &amp; Pre-Med</option>
+                  <option value="Business & Economics">Business &amp; Economics</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="learningGoal">Focus Goal</label>
+                <select id="learningGoal">
+                  <option value="Exam Prep">Exam Prep</option>
+                  <option value="Concept Mastery">Concept Mastery</option>
+                  <option value="Quick Revision">Quick Revision</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="loginError" class="error-banner hidden"></div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-glow btn-full">
+                Login &amp; Enter Studio →
+              </button>
+              <button type="button" id="demoLoginBtn" class="btn btn-secondary btn-full">
+                ⚡ Quick Demo Student Login
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- STAGE 2-5 WORKSPACE -->
+      <section id="workspaceView" class="workspace hidden">
+        <div class="workspace-grid">
+          <!-- Left Column: Input, AI Live Prompts & History -->
+          <div class="left-col">
+            <!-- STAGE 2: ENTER QUESTION / UPLOAD PDF -->
+            <div class="card glass">
+              <div class="card-header">
+                <div>
+                  <span class="pill">Step 2 • Input</span>
+                  <h3>Question or Upload PDF</h3>
+                </div>
+                <button id="clearInputBtn" class="btn btn-ghost btn-xs" type="button">Reset</button>
+              </div>
+
+              <!-- PDF Dropzone -->
+              <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload PDF or text study material">
+                <input type="file" id="pdfInput" accept=".pdf,.txt,.md" hidden />
+                <div class="drop-icon">📄</div>
+                <p class="drop-title">Drop your Lecture PDF or <span>browse</span></p>
+                <p class="drop-hint">Optional • Works with PDF, TXT, MD — or use AI Live Questions below</p>
+              </div>
+
+              <!-- Uploaded PDF Status -->
+              <div id="pdfStatus" class="pdf-status hidden">
+                <div class="pdf-info">
+                  <span class="pdf-badge">PDF READY</span>
+                  <div>
+                    <strong id="pdfFileName">lecture.pdf</strong>
+                    <p id="pdfMeta">0 pages • 0 words extracted</p>
+                  </div>
+                </div>
+                <button id="removePdfBtn" class="btn btn-ghost btn-xs" type="button" title="Remove file">✕</button>
+              </div>
+
+              <!-- Sample PDFs -->
+              <div class="sample-bar">
+                <span class="sample-label">Sample PDFs:</span>
+                <button type="button" class="chip" data-sample="ml">🤖 ML Basics</button>
+                <button type="button" class="chip" data-sample="bio">🧬 Cell Biology</button>
+                <button type="button" class="chip" data-sample="quantum">⚛️ Quantum</button>
+              </div>
+
+              <!-- AI Live Suggested Questions (No PDF Required) -->
+              <div class="live-prompts-box">
+                <div class="live-prompts-head">
+                  <span class="live-tag">✨ AI Live Questions (No PDF Needed)</span>
+                  <button id="refreshPromptsBtn" class="btn btn-ghost btn-xs" type="button">↻ Refresh</button>
+                </div>
+                <div id="liveSuggestedList" class="live-suggested-list"></div>
+              </div>
+
+              <!-- Question Input -->
+              <div class="form-group mt-1">
+                <label for="questionInput">Ask Anything or Pick an AI Question Above</label>
+                <textarea
+                  id="questionInput"
+                  rows="3"
+                  placeholder="Type any topic or question (even without a PDF), e.g. 'Explain Transformer attention' or 'How does DNA replication work?'"
+                ></textarea>
+              </div>
+
+              <!-- Output Mode Selector -->
+              <div class="form-group">
+                <label>AI Generation Mode</label>
+                <div class="mode-selector" role="radiogroup" aria-label="Generation Mode">
+                  <label class="mode-option">
+                    <input type="radio" name="genMode" value="all" checked />
+                    <span>✨ Full Study Pack</span>
+                  </label>
+                  <label class="mode-option">
+                    <input type="radio" name="genMode" value="answer" />
+                    <span>💡 Answer</span>
+                  </label>
+                  <label class="mode-option">
+                    <input type="radio" name="genMode" value="summary" />
+                    <span>📝 Summary</span>
+                  </label>
+                  <label class="mode-option">
+                    <input type="radio" name="genMode" value="quiz" />
+                    <span>🎯 Quiz</span>
+                  </label>
+                </div>
+              </div>
+
+              <div id="inputError" class="error-banner hidden"></div>
+
+              <div class="action-stack">
+                <button id="processBtn" class="btn btn-primary btn-glow btn-full" type="button">
+                  🚀 Run AI Processing
+                </button>
+                <button id="openLiveChallengeBtn" class="btn btn-accent btn-full" type="button">
+                  ⚡ Launch AI Live Question Arena (No PDF)
+                </button>
+              </div>
+            </div>
+
+            <!-- Student History & Stats -->
+            <div class="card glass">
+              <div class="card-header">
+                <h3>📈 Student Progress</h3>
+                <span id="totalSessionsBadge" class="badge">0 sessions</span>
+              </div>
+              <div class="stats-row">
+                <div class="stat-box">
+                  <span class="stat-val" id="statQuestions">0</span>
+                  <span class="stat-lbl">Topics</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-val" id="statQuizAvg">—</span>
+                  <span class="stat-lbl">Quiz Avg</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-val" id="statPdfs">0</span>
+                  <span class="stat-lbl">PDFs</span>
+                </div>
+              </div>
+              <div id="historyList" class="history-list">
+                <p class="muted-text">Your recent study sessions will appear here.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: AI Live Arena / Processing / Results Display -->
+          <div class="right-col">
+            <!-- AI LIVE QUESTION ARENA (Available immediately even without PDF!) -->
+            <div id="liveArenaCard" class="card glass arena-card">
+              <div class="arena-header">
+                <div>
+                  <span class="pill pill-cyan">⚡ AI Live Questions • No PDF Required</span>
+                  <h3>Interactive AI Question Arena</h3>
+                  <p class="muted-text">Test yourself live while you study or before uploading any PDF.</p>
+                </div>
+                <div class="arena-stats">
+                  <div class="streak-pill" id="arenaStreakPill">🔥 Streak: 0</div>
+                  <div class="score-pill" id="arenaAccuracyPill">0 / 0 Correct</div>
+                </div>
+              </div>
+
+              <!-- Topic & Difficulty Controls -->
+              <div class="arena-controls">
+                <div class="topic-pills" id="arenaTopicPills" role="group" aria-label="AI Question Subject">
+                  <button type="button" class="topic-pill active" data-topic="auto">✨ My Course</button>
+                  <button type="button" class="topic-pill" data-topic="ai">🤖 AI &amp; ML</button>
+                  <button type="button" class="topic-pill" data-topic="cs">💻 CS &amp; Algo</button>
+                  <button type="button" class="topic-pill" data-topic="science">🧬 Biology &amp; Physics</button>
+                  <button type="button" class="topic-pill" data-topic="math">📐 Math &amp; Logic</button>
+                </div>
+                <select id="arenaDifficulty" class="difficulty-select" aria-label="Difficulty level">
+                  <option value="all">All Levels</option>
+                  <option value="Easy">Easy</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+              </div>
+
+              <!-- Live Question Stage -->
+              <div id="arenaQuestionBox" class="arena-question-box">
+                <div class="arena-q-meta">
+                  <span id="arenaQTag" class="concept-tag">Topic</span>
+                  <span id="arenaQDiff" class="diff-badge">Medium</span>
+                </div>
+                <h4 id="arenaQuestionText">Loading AI Live Question...</h4>
+                <div id="arenaOptions" class="quiz-options"></div>
+
+                <div id="arenaHintBox" class="hint-box hidden"></div>
+                <div id="arenaFeedbackBox" class="feedback-box hidden"></div>
+
+                <div class="arena-footer">
+                  <button id="arenaHintBtn" class="btn btn-glass btn-sm" type="button">💡 AI Hint</button>
+                  <button id="arenaExplainDeepBtn" class="btn btn-secondary btn-sm" type="button">🧠 Explain This Topic</button>
+                  <button id="arenaNextBtn" class="btn btn-primary btn-sm" type="button">Next AI Question →</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- STAGE 3: AI PROCESSING VIEW -->
+            <div id="processingCard" class="card glass processing-card hidden">
+              <div class="card-header">
+                <div>
+                  <span class="pill pill-pulse">Step 3 • AI Processing</span>
+                  <h3>Synthesizing Answer, Summary &amp; Quiz...</h3>
+                </div>
+                <span id="processPercent" class="mono-badge">0%</span>
+              </div>
+
+              <div class="progress-track">
+                <div id="processProgressBar" class="progress-fill" style="width: 0%"></div>
+              </div>
+
+              <ul class="process-steps" id="processStepsList">
+                <li data-step="parse">
+                  <span class="status-dot"></span>
+                  <div>
+                    <strong>1. Context Ingestion &amp; Intent Analysis</strong>
+                    <p>Tokenizing your question and indexing PDF or built-in knowledge base</p>
+                  </div>
+                </li>
+                <li data-step="index">
+                  <span class="status-dot"></span>
+                  <div>
+                    <strong>2. Semantic Concept &amp; Keypoint Ranking</strong>
+                    <p>Extracting high-signal definitions, formulas, and core mechanisms</p>
+                  </div>
+                </li>
+                <li data-step="generate">
+                  <span class="status-dot"></span>
+                  <div>
+                    <strong>3. Generating Answer, Summary &amp; Quiz</strong>
+                    <p>Building structured explanation, flashcards, and distractors</p>
+                  </div>
+                </li>
+                <li data-step="render">
+                  <span class="status-dot"></span>
+                  <div>
+                    <strong>4. Displaying Interactive Student Results</strong>
+                    <p>Preparing live audio, citations, and auto-graded quiz engine</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- STAGE 4 & 5: GENERATE & DISPLAY RESULTS TO STUDENT -->
+            <div id="resultsCard" class="card glass results-card hidden">
+              <div class="results-header">
+                <div>
+                  <span class="pill pill-success">Steps 4 &amp; 5 • Live Results</span>
+                  <h3 id="resultTopicTitle">Study Results</h3>
+                  <p id="resultMeta" class="muted-text"></p>
+                </div>
+                <div class="result-actions">
+                  <button id="backToArenaBtn" class="btn btn-glass btn-sm" type="button">⚡ AI Arena</button>
+                  <button id="speakBtn" class="btn btn-glass btn-sm" type="button" title="Read answer aloud">🔊 Listen</button>
+                  <button id="exportBtn" class="btn btn-outline btn-sm" type="button">⬇ Export</button>
+                </div>
+              </div>
+
+              <!-- Result Tabs -->
+              <div class="tabs" role="tablist">
+                <button class="tab-btn active" data-tab="answer" role="tab" aria-selected="true">💡 Answer</button>
+                <button class="tab-btn" data-tab="summary" role="tab" aria-selected="false">📝 Summary &amp; Flashcards</button>
+                <button class="tab-btn" data-tab="quiz" role="tab" aria-selected="false">🎯 Interactive Quiz</button>
+              </div>
+
+              <!-- TAB 1: ANSWER -->
+              <div id="tab-answer" class="tab-panel active">
+                <div class="answer-box">
+                  <div class="answer-box-head">
+                    <h4>AI Explanation</h4>
+                    <span class="live-badge-mini">✨ Synthesized</span>
+                  </div>
+                  <div id="answerContent" class="answer-body"></div>
+                </div>
+
+                <div class="concepts-wrap">
+                  <h4>Key Concepts Identified</h4>
+                  <div id="conceptTags" class="tag-cloud"></div>
+                </div>
+
+                <div id="citationsWrap" class="citations-wrap hidden">
+                  <h4>Matched Excerpts from Your PDF</h4>
+                  <div id="citationsList" class="citations-list"></div>
+                </div>
+              </div>
+
+              <!-- TAB 2: SUMMARY & FLASHCARDS -->
+              <div id="tab-summary" class="tab-panel">
+                <div class="summary-overview">
+                  <h4>Executive Overview</h4>
+                  <p id="summaryOverviewText"></p>
+                </div>
+
+                <div class="summary-points">
+                  <h4>Key Bullet Takeaways</h4>
+                  <ul id="summaryBullets" class="takeaway-list"></ul>
+                </div>
+
+                <div class="flashcards-section">
+                  <div class="section-subhead">
+                    <h4>Interactive Study Flashcards</h4>
+                    <span class="muted-text">Click any card to flip</span>
+                  </div>
+                  <div id="flashcardsGrid" class="flashcards-grid"></div>
+                </div>
+              </div>
+
+              <!-- TAB 3: INTERACTIVE QUIZ -->
+              <div id="tab-quiz" class="tab-panel">
+                <div class="quiz-topbar">
+                  <div>
+                    <h4>Knowledge Check Quiz</h4>
+                    <p class="muted-text">Select an option for each question, then submit to grade &amp; earn XP.</p>
+                  </div>
+                  <div id="quizScoreBanner" class="score-pill hidden">Score: 0 / 0</div>
+                </div>
+
+                <div id="quizContainer" class="quiz-list"></div>
+
+                <div class="quiz-footer">
+                  <button id="submitQuizBtn" class="btn btn-primary btn-glow" type="button">Submit Quiz Answers</button>
+                  <button id="retryQuizBtn" class="btn btn-secondary hidden" type="button">↻ Retake Quiz</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Optional Gemini API Modal -->
+  <div id="apiModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-backdrop" id="closeModalBackdrop"></div>
+    <div class="modal-card glass">
+      <div class="card-header">
+        <h3 id="apiModalTitle">⚙️ AI Engine Settings</h3>
+        <button id="closeModalBtn" class="btn btn-ghost btn-xs" type="button">✕</button>
+      </div>
+      <p class="muted-text">
+        By default, EduBot uses its built-in <strong>Smart Local AI Engine</strong> + <strong>AI Live Question Bank</strong> (works 100% offline).
+        Optionally paste a Google Gemini API key (stored only in this tab's sessionStorage) for live cloud LLM answers &amp; custom AI questions.
+      </p>
+      <div class="form-group mt-1">
+        <label for="geminiKeyInput">Gemini API Key (Optional)</label>
+        <input type="password" id="geminiKeyInput" placeholder="AIza..." />
+      </div>
+      <div class="form-actions">
+        <button id="saveApiBtn" class="btn btn-primary" type="button">Save Settings</button>
+        <button id="clearApiBtn" class="btn btn-outline" type="button">Use Smart Local AI</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "EduBot Studio",
+  "description": "An interactive AI learning studio for instant explanations, PDF study analysis, flip flashcards, graded quizzes, and live practice questions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
